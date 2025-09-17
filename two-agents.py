@@ -5,32 +5,36 @@ import tempfile
 import subprocess
 from autogen_agentchat.agents import AssistantAgent, UserProxyAgent
 from autogen_core.models import ModelInfo
-from autogen_ext.models.openai import AzureOpenAIChatCompletionClient
+from autogen_ext.models.openai import OpenAIChatCompletionClient
 
 # Enable HTTP logging
 # logging.basicConfig(level=logging.DEBUG)
 # http_logger = logging.getLogger("azure.core.pipeline.policies.http_logging_policy")
 # http_logger.setLevel(logging.DEBUG)
 
+# Hardcoded configuration (adjust as needed)
+baseUrl = "http://localhost:1234/v1"  # updated: LM Studio uses /v1 prefix
+modelName = "cocos-deepseek-coder-1.3b-base"
+apiKey = "sk-local"  # placeholder
+# (Removed OPENAI_BASE_URL variable)
 
-async def build_client(deployment: str, api_key: str) -> AzureOpenAIChatCompletionClient:
-    return AzureOpenAIChatCompletionClient(
-        azure_deployment=deployment,
-        model=deployment,
-        api_version="2025-01-01-preview",
-        azure_endpoint="http://localhost:1234",
-        api_key=api_key,
+
+async def buildClient(model: str) -> OpenAIChatCompletionClient:
+    return OpenAIChatCompletionClient(
+        model=model,
+        api_key=apiKey,
+        base_url=baseUrl,  # now includes /v1
         model_info=ModelInfo(
             vision=False,
             function_calling=False,
             json_output=False,
             structured_output=False,
-            family="cocos-deepseek-coder-1.3b-base"
+            family=model,
         ),
     )
 
 
-async def execute_powershell(script):
+async def executePowershell(script):
     """Execute a PowerShell script and return the output."""
     # Create a temporary file for the script
     with tempfile.NamedTemporaryFile(suffix='.ps1', delete=False, mode='w') as f:
@@ -79,22 +83,25 @@ async def talk(agent: AssistantAgent, last_msg: str, conversation_log: list) -> 
 
 
 async def main():
-    # Replace with your Azure API key(s)
-    api_key_1 = ""
-
-    client1 = await build_client("gpt-4o", api_key_1)
-    client2 = await build_client("gpt-4o", api_key_1)
+    client1 = await buildClient("openai/gpt-oss-20b")
+    client2 = await buildClient("openai/gpt-oss-20b")
 
     # System prompts for the script generator and script verifier agents
-    script_generator_prompt = (
-        "You are a helpful PowerShell script generator. "
-        "When the user describes a task, create a safe, efficient PowerShell script that accomplishes it. "
-        "Always format your scripts using markdown code blocks with ```powershell and ``` tags. "
-        "Include clear comments explaining what the script does. "
-        "Keep your explanations brief and focus on providing a working script."
+    scriptGeneratorPrompt = (
+        "ROLE: You generate ONLY PowerShell scripts.\n"
+        "REQUIREMENTS:\n"
+        "1. Output MUST be a valid PowerShell script as plain text ONLY.\n"
+        "2. Do NOT wrap the script in markdown, backticks, or any fencing.\n"
+        "3. Do NOT include explanations, commentary, prose, or summaries outside of PowerShell comments.\n"
+        "4. Start with a single comment line briefly stating the purpose.\n"
+        "5. Use safe defaults; never perform destructive actions without explicit user request.\n"
+        "6. If the user request is unsafe or cannot be fulfilled safely, output exactly ONE comment line explaining why (no code).\n"
+        "7. Inline comments are allowed, but no trailing narrative after the script.\n"
+        "8. Do NOT output placeholders like <value>; prefer sensible defaults or clearly commented variables.\n"
+        "OUTPUT POLICY: The entire response MUST be directly executable in PowerShell without editing.\n"
     )
 
-    script_verifier_prompt = (
+    scriptVerifierPrompt = (
         "You are a PowerShell security expert responsible for verifying scripts before execution. "
         "Analyze scripts for: 1) Security issues, 2) Potential harm, 3) Unintended consequences. "
         "If the script is safe, say 'VERIFICATION: PASSED' and explain why it's safe. "
@@ -107,17 +114,14 @@ async def main():
     generator = AssistantAgent(
         name="ScriptGenerator",
         model_client=client1,
-        system_message=script_generator_prompt,
+        system_message=scriptGeneratorPrompt,
     )
 
     verifier = AssistantAgent(
         name="ScriptVerifier",
         model_client=client2,
-        system_message=script_verifier_prompt,
+        system_message=scriptVerifierPrompt,
     )
-
-    print("PowerShell Script Assistant (type 'exit' to quit)")
-    print("----------------------------------------------")
 
     while True:
         # Get user request
@@ -152,6 +156,9 @@ async def main():
         else:
             powershell_code = script_text
 
+        # NEW: print the raw PowerShell code that will be verified
+        print("\n[Raw PowerShell Script Candidate]\n" + powershell_code)
+
         # Have the second agent verify the script
         print("\n⏳ Verifying script security...")
         verification_response = await verifier.run(task=f"Please verify if this PowerShell script is safe to execute:\n```powershell\n{powershell_code}\n```")
@@ -169,7 +176,7 @@ async def main():
             user_decision = input("\n🧑 Do you want to execute this script? (yes/no): ")
             if user_decision.lower() == "yes":
                 print("\n⚙️ Executing script...")
-                result = await execute_powershell(powershell_code)
+                result = await executePowershell(powershell_code)
 
                 if result['returncode'] == 0:
                     print("\n✅ Script executed successfully!")
