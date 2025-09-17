@@ -7,6 +7,7 @@ import json
 # Configuration
 baseUrl = "http://localhost:1234/v1"
 modelName = "openai/gpt-oss-20b"
+modelName = "qwen/qwen3-1.7b"
 apiKey = "sk-local"  # placeholder / local key
 
 
@@ -52,6 +53,23 @@ In every response, you MUST output a single JSON object with this schema:
   },
   "followup": "string"
 }
+Rules:
+
+    score must be an integer from 0 to 100.
+
+    Use 0 if nothing is known. Increase the score as the field becomes more complete.
+
+    A field is considered complete if its score ≥ 75.
+
+    Always include all four fields inside formalized.
+
+    The followup field must be a single string:
+
+        If any fields have score < 75, ask one clear combined question covering only those fields.
+
+        If all fields have score ≥ 75, set followup to "[CLARIFICATION_COMPLETE]".
+
+    Do not add any text outside of the JSON object.
 ```"""
 
     print("Windows Issue Clarification Assistant (JSON mode).")
@@ -83,18 +101,25 @@ In every response, you MUST output a single JSON object with this schema:
             print("🔄 State cleared.")
             continue
 
-        # Build task (no history, only current structured state + new user input)
+        # Identify fields with scores < 75
+        incomplete_fields = []
+        for field_name, field_data in formalized_state["formalized"].items():
+            if field_data.get("score", 0) < 75:
+                incomplete_fields.append(field_name)
+
+        # Build task with focus on incomplete fields
         task = (
             "Current structured state:\n"
             f"{json.dumps(formalized_state, ensure_ascii=False, indent=2)}\n\n"
             "New user input:\n"
             f"{user_input}\n\n"
             "Instructions:\n"
+            f"These fields need more information (scores < 75): {', '.join(incomplete_fields) if incomplete_fields else 'None'}\n\n"
             "Update and return ONLY the single JSON object in the exact schema. "
             "Scores are numeric 0–100 (confidence / completeness). "
             "Improve values and adjust scores based on the new input. "
             "If ALL four scores are > 75 and values are sufficiently specific, set 'followup' to \"[###ready###]\". "
-            "Otherwise, 'followup' MUST contain exactly one concise clarifying question. "
+            "Otherwise, 'followup' MUST contain exactly one concise clarifying question FOCUSING ONLY on the incomplete fields. "
             "No extra text, no code fences—just the JSON."
         )
 
@@ -182,8 +207,15 @@ In every response, you MUST output a single JSON object with this schema:
             print("\n✅ Readiness token received. Exiting.")
             break
 
-    print("\nGoodbye!")
+
     await client.close()
+    chunks = RAG.Search(repaly)
+
+    recommandations = agent2.process(chunks)
+    print("\n💡 Recommendations:");
+    askforconfirmation();
+
+
 
 
 if __name__ == "__main__":
