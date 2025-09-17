@@ -1,0 +1,14 @@
+{
+    "suffixes":  {
+                     "keyvaultDns":  ".vault.autonomous.cloud.private",
+                     "storageEndpoint":  "autonomous.cloud.private",
+                     "acrLoginServerEndpoint":  ".edgeacr.autonomous.cloud.private"
+                 },
+    "endpoints":  {
+                      "activeDirectory":  "https://login.autonomous.cloud.private/adfs",
+                      "activeDirectoryGraphResourceId":  "https://graph.autonomous.cloud.private",
+                      "resourceManager":  "https://armmanagement.autonomous.cloud.private",
+                      "microsoftGraphResourceId":  "https://graph.autonomous.cloud.private",
+                      "activeDirectoryResourceId":  "https://armmanagement.autonomous.cloud.private"
+                  }
+}

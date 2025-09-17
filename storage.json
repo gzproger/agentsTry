@@ -1,0 +1,255 @@
+{
+    "mounts": [
+        {
+            "scsiController": 0,
+            "ABVolume": true,
+            "lunA": 0,
+            "lunB": 8,
+            "name": "OSAndDocker",
+            "size": "285GB",
+            "deploymentSize": "1.9TB",
+            "multiVolumes": true,
+            "partitionStyle": "MBR",
+            "volumes":[
+                {
+                    "name": "OS",
+                    "path": "C:",
+                    "updatePath": "c:\\mount_update\\UpdateOS",
+                    "assignDriveLetterOnB": "G:",
+                    "size": "80GB",
+                    "MbrTypeOrGptType": "IFS",
+                    "fileSystem": "NTFS"
+                },
+                {
+                    "name": "Docker",
+                    "path": "X:",
+                    "updatePath": "c:\\mount_update\\docker",
+                    "assignDriveLetterOnB": "H:",
+                    "MbrTypeOrGptType": "IFS",
+                    "size": "200GB",
+                    "deploymentSize": "300GB",
+                    "fileSystem": "NTFS"
+                }
+            ]
+        },
+        {
+            "scsiController": 0,
+            "ABVolume": true,
+            "lunA": 1,
+            "lunB": 9,
+            "name": "ArcA_LocalData",
+            "size": "81GB",
+            "deploymentSize": "1.9TB",
+            "multiVolumes": true,
+            "partitionStyle": "GPT",
+            "volumes": [
+                {
+                    "name": "LocalDataRoot",
+                    "path": "F:",
+                    "updatePath": "c:\\mount_update\\LocalData",
+                    "size": "80GB",
+                    "deploymentSize": "250GB",
+                    "MbrTypeOrGptType": "{ebd0a0a2-b9e5-4433-87c0-68b6b72699c7}",
+                    "fileSystem": "NTFS"
+                },
+                {
+                    "name": "CosmosDB",
+                    "path": "C:\\mount\\Cosmos",
+                    "createJunctionOnly": true,
+                    "targetPath": "F:\\LocalData\\Cosmos",
+                    "updatePath": "c:\\mount_update\\LocalData\\LocalData\\Cosmos"
+                },
+                {
+                    "name": "ServiceBus",
+                    "path": "C:\\mount\\ServiceBus",
+                    "createJunctionOnly": true,
+                    "targetPath": "F:\\LocalData\\ServiceBus",
+                    "updatePath": "c:\\mount_update\\LocalData\\LocalData\\ServiceBus"
+                }
+            ]
+        },
+        {
+            "scsiController": 0,
+            "ABVolume": true,
+            "lunA": 2,
+            "lunB": 10,
+            "name": "ArcA_EphemeralData",
+            "size": "11GB",
+            "deploymentSize": "1.9TB",
+            "multiVolumes": true,
+            "partitionStyle": "GPT",
+            "volumes": [
+                {
+                    "name": "MountTemp",
+                    "path": "C:\\temp",
+                    "updatePath": "c:\\mount_update\\temp",
+                    "size": "10GB",
+                    "deploymentSize": "30GB",
+                    "MbrTypeOrGptType": "{ebd0a0a2-b9e5-4433-87c0-68b6b72699c7}",
+                    "fileSystem": "NTFS"
+                },
+                {
+                    "name": "AdminTemp",
+                    "createJunctionOnly": true,
+                    "path": "c:\\Users\\Administrator\\AppData\\Local\\Temp",
+                    "targetPath": "C:\\temp\\AdminTemp",
+                    "updatePath": "c:\\mount_update\\temp\\AdminTemp"
+                }
+            ]
+        },
+        {
+            "scsiController": 0,
+            "ABVolume": false,
+            "lun": 3,
+            "name": "ArcA_ABData",
+            "size": "91GB",
+            "deploymentSize": "1.9TB",
+            "multiVolumes": true,
+            "partitionStyle": "GPT",
+            "volumes": [
+                {
+                    "name": "LocalSharedData",
+                    "path": "E:",
+                    "size": "90GB",
+                    "deploymentSize": "600GB",
+                    "MbrTypeOrGptType": "{ebd0a0a2-b9e5-4433-87c0-68b6b72699c7}",
+                    "fileSystem": "NTFS"
+                },
+                {
+                    "name": "MountLogs",
+                    "path": "c:\\mount\\Logs",
+                    "createJunctionOnly": true,
+                    "targetPath": "E:\\Logs\\mount.logs"
+                },
+                {
+                    "name": "MASLogs",
+                    "path": "c:\\MASLogs",
+                    "createJunctionOnly": true,
+                    "targetPath": "E:\\Logs\\maslogs"
+                },
+                {
+                    "name": "WinevtLogs",
+                    "path": "C:\\Windows\\System32\\winevt\\Logs",
+                    "createJunctionOnly": true,
+                    "targetPath": "E:\\Logs\\winevtLogs"
+                },
+                {
+                    "name": "AgentLogs",
+                    "path": "C:\\agents\\logs",
+                    "createJunctionOnly": true,
+                    "targetPath": "E:\\Logs\\agentlogs"
+                },
+                {
+                    "name": "AzureConnectedMachineAgentData",
+                    "path": "c:\\ProgramData\\AzureConnectedMachineAgent",
+                    "createJunctionOnly": true,
+                    "targetPath": "E:\\azureconnectedmachineagent"
+                },
+                {
+                    "name": "Pagefile",
+                    "path": "c:\\mount\\pagefile",
+                    "createJunctionOnly": true,
+                    "targetPath": "e:\\pagefile"
+                },
+                {
+                    "name": "KnowledgeStore",
+                    "path": "c:\\UpgradeKnowledgeStore",
+                    "createJunctionOnly": true,
+                    "targetPath": "e:\\KnowledgeStore"
+                },
+                {
+                    "name": "UpdatePackageRoot",
+                    "path": "c:\\UpdatePackageRoot",
+                    "createJunctionOnly": true,
+                    "targetPath": "e:\\UpdatePackageRoot"
+                }
+            ]
+        },
+        {
+            "scsiController": 0,
+            "ABVolume": false,
+            "lun": 5,
+            "name": "BCDR_1",
+            "partitionStyle": "GPT",
+            "path": "C:\\BCDR",
+            "size": "32MB",
+            "deploymentSize": "1.9TB",
+            "MbrTypeOrGptType": "{ebd0a0a2-b9e5-4433-87c0-68b6b72699c7}",
+            "fileSystem": "NTFS"
+        },
+        {
+            "scsiController": 0,
+            "ABVolume": false,
+            "lun": 6,
+            "name": "Reserved_2",
+            "size": "10MB",
+            "deploymentSize": "1.9TB",
+            "reserved": true
+        },
+        {
+            "scsiController": 0,
+            "ABVolume": false,
+            "lun": 7,
+            "name": "Reserved_3",
+            "size": "10MB",
+            "deploymentSize": "1.9TB",
+            "reserved": true
+        }
+    ],
+    "cluster":
+    {
+        "name": "s-cluster",
+        "ipAddress": "10.0.50.170",
+        "s2dPoolName": "S2DPool",
+        "diskName": "ArcA_SharedData",
+        "scsiController": 0,
+        "ABVolume": true,
+        "partitionStyle": "GPT",
+        "lunA": 4,
+        "lunB": 11,
+        "size": "161GB",
+        "deploymentSize": "1.9TB",
+        "volumes": [
+            {
+                "name": "SU1_Infrastructure_1",
+                "path": "c:\\ClusterStorage\\SU1_Infrastructure_1",
+                "updatePath": "c:\\mount_update\\ClusterStorage\\SU1_Infrastructure_1",
+                "size": "30GB",
+                "MbrTypeOrGptType": "{ebd0a0a2-b9e5-4433-87c0-68b6b72699c7}",
+                "fileSystem": "ReFS"
+            },
+            {
+                "name": "SU1_Infrastructure_2",
+                "path": "c:\\ClusterStorage\\SU1_Infrastructure_2",
+                "updatePath": "c:\\mount_update\\ClusterStorage\\SU1_Infrastructure_2",
+                "size": "5GB",
+                "MbrTypeOrGptType": "{ebd0a0a2-b9e5-4433-87c0-68b6b72699c7}",
+                "fileSystem": "ReFS"
+            },
+            {
+                "name": "SU1_Infrastructure_3",
+                "path": "c:\\ClusterStorage\\SU1_Infrastructure_3",
+                "updatePath": "c:\\mount_update\\ClusterStorage\\SU1_Infrastructure_3",
+                "size": "5GB",
+                "MbrTypeOrGptType": "{ebd0a0a2-b9e5-4433-87c0-68b6b72699c7}",
+                "fileSystem": "ReFS"
+            },
+            {
+                "name": "SU2_ObjStore_1",
+                "path": "c:\\ClusterStorage\\SU2_ObjStore_1",
+                "updatePath": "c:\\mount_update\\ClusterStorage\\SU2_ObjStore_1",
+                "size": "120GB",
+                "deploymentSize": "600GB",
+                "MbrTypeOrGptType": "{ebd0a0a2-b9e5-4433-87c0-68b6b72699c7}",
+                "fileSystem": "ReFS"
+            },
+            {
+                "name": "NugetStore",
+                "path": "C:\\ClusterStorage\\SU1_Infrastructure_2\\CloudMedia\\NuGetStore",
+                "createJunctionOnly": true,
+                "targetPath": "C:\\NugetStore",
+                "updatePath": "c:\\mount_update\\UpdateOS\\NugetStore"
+            }
+        ]
+    }
+}
